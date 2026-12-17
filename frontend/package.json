@@ -10,7 +10,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@headlessui/react": "^2.2.9",
     "@tailwindcss/vite": "^4.1.17",
     "axios": "^1.13.2",
     "mapbox-gl": "^3.17.0",

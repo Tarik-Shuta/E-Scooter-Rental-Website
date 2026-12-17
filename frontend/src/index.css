@@ -1,61 +1,290 @@
 @import "tailwindcss";
 
-/* Base layer, so Tailwind utilities on an element win over these defaults. */
+@theme {
+  --font-sans: Barlow, system-ui, sans-serif;
+  --font-sign: "Barlow Semi Condensed", Barlow, system-ui, sans-serif;
+
+  --color-night: #081827;
+  --color-panel: #10263c;
+  --color-line: #25405c;
+  --color-chalk: #edf3f9;
+  --color-muted: #9fb4c9;
+  --color-sign: #1158b8;
+  --color-sign-dark: #0d4694;
+  --color-accent: #a5dcff;
+  /* Text on the accent colour. */
+  --color-ink: #0a1c2e;
+  --color-go: #4cc38a;
+  --color-stop: #ff8f80;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 @layer base {
-  :root {
-    font-family: Quicksand, system-ui, Avenir, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
+  html {
     color-scheme: dark;
-    color: rgba(255, 255, 255, 0.87);
-    background-color: #242424;
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
     min-width: 320px;
-    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--color-night);
+    color: var(--color-chalk);
+    -webkit-font-smoothing: antialiased;
   }
 
-  #root {
-    text-align: center;
-  }
-
-  a {
-    font-weight: 500;
-  }
-
-  h1 {
-    font-size: 3em;
-    line-height: 1.1;
-  }
-
-  h2 {
-    font-size: 2em;
-    line-height: 1.1;
-  }
-
+  h1,
+  h2,
   h3 {
-    font-size: 1.4em;
+    font-family: var(--font-sign);
+    font-weight: 700;
     line-height: 1.1;
+    text-wrap: balance;
   }
 
-  button {
-    border-radius: 8px;
-    padding: 0.6em 1.2em;
-    font-weight: 500;
-    background-color: #1a1a1a;
+  button:not(:disabled),
+  select:not(:disabled) {
     cursor: pointer;
   }
 
-  button:disabled {
-    cursor: not-allowed;
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
 
   :focus-visible {
-    outline: 2px solid #60a5fa;
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease;
+
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+
+  .btn-blue {
+    background: var(--color-sign);
+    color: white;
+  }
+
+  .btn-plain {
+    background: #1b3753;
+    color: var(--color-chalk);
+  }
+
+  .btn-red {
+    background: #c0301f;
+    color: white;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-accent:hover:not(:disabled) {
+      background: #c9eaff;
+    }
+
+    .btn-blue:hover:not(:disabled) {
+      background: var(--color-sign-dark);
+    }
+
+    .btn-plain:hover:not(:disabled) {
+      background: #244666;
+    }
+
+    .btn-red:hover:not(:disabled) {
+      background: #9c2116;
+    }
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #66809b;
+    border-radius: 0.5rem;
+    background: var(--color-night);
+    /* Below 16px, iOS zooms the page when a field gets focus. */
+    font-size: 1rem;
+  }
+
+  /* A road direction sign: blue plate with a white line just inside the edge. */
+  .sign {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    padding: 0.875rem 1.25rem;
+    border-radius: 0.75rem;
+    background: var(--color-sign);
+    color: white;
+    font-family: var(--font-sign);
+    text-align: left;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease,
+      color 160ms ease;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 2px solid currentColor;
+      border-radius: 0.5rem;
+      pointer-events: none;
+    }
+
+    &:active {
+      transform: scale(0.98);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--color-accent);
+      color: var(--color-ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not([aria-pressed="true"]) {
+        background: var(--color-sign-dark);
+      }
+    }
+  }
+
+  .map-pin {
+    display: grid;
+    place-items: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    border: 3px solid white;
+    border-radius: 0.625rem;
+    background: var(--color-sign);
+    color: white;
+    font: 700 1.125rem var(--font-sign);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+    transition:
+      transform 200ms var(--ease-out),
+      background-color 160ms ease,
+      color 160ms ease;
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--color-accent);
+      color: var(--color-ink);
+      transform: scale(1.2);
+    }
+  }
+
+  /* Mapbox only ships light zoom buttons. */
+  .mapboxgl-ctrl-group {
+    filter: invert(0.88) hue-rotate(180deg);
+  }
+
+  /* New panel content: entering only, so it never delays an action. */
+  .appear {
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  .dialog {
+    margin: auto;
+    width: min(26rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 1.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: var(--color-panel);
+    color: var(--color-chalk);
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    &::backdrop {
+      background: rgb(2 8 15 / 0.7);
+    }
+  }
+
+  /* The one page-load moment: the scooter rides in and parks at the sign. */
+  .ride-in {
+    animation: ride-in 1100ms var(--ease-out) both;
+  }
+}
+
+@keyframes ride-in {
+  from {
+    opacity: 0;
+    transform: translateX(-45%);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ride-in {
+    animation: fade 300ms ease both;
+  }
+
+  .btn:active,
+  .sign:active,
+  .map-pin:active {
+    transform: none !important;
+  }
+
+  .appear,
+  .dialog {
+    transition-property: opacity;
+
+    @starting-style {
+      transform: none;
+    }
   }
 }

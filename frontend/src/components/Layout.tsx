@@ -1,13 +1,15 @@
-import Navbar from "./Navbar.tsx";
 import { Outlet } from "react-router-dom";
+import Navbar from "./Navbar.tsx";
+import WakeNotice from "./WakeNotice.tsx";
 
 function Layout() {
     return (
         <>
             <Navbar />
-            <main className="pt-19">
+            <main>
                 <Outlet />
             </main>
+            <WakeNotice />
         </>
     );
 }

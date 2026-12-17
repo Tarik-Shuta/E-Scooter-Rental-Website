@@ -5,10 +5,7 @@ import { User } from "../entity/User.schema.js";
 import { Scooter } from "../entity/Scooter.schema.js";
 import { Ride } from "../entity/Ride.schema.js";
 
-console.log("DB port read:", process.env.DB_PORT);
-
 export const AppDataSource = new DataSource({
-
     type: "postgres",
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
@@ -17,5 +14,5 @@ export const AppDataSource = new DataSource({
     database: process.env.DB_NAME,
     synchronize: true,
     logging: false,
-    entities: [User,Scooter, Ride],
+    entities: [User, Scooter, Ride],
 });

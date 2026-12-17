@@ -1,37 +1,14 @@
-import express from "express";
-import cors from "cors";
 import { AppDataSource } from "./config/data-source.js";
-import authRoutes from "./routes/auth.routes.js";
-import scooterRoutes from "./routes/scooter.routes.js";
-import rideRoutes from "./routes/ride.routes.js";
-import adminRoutes from "./routes/admin.routes.js";
-
-const app = express();
-
-app.use(cors({
-    //origin: "http://localhost:5173",
-    origin:"*",
-    credentials: true
-}));
-
-app.use(express.json());
-
-app.get("/api/test", (req, res) => {
-    res.json({
-        status: "dobar",
-        message: "Backend is running",
-    });
-});
+import app from "./app.js";
 
 AppDataSource.initialize()
-    .then(() => {
+    .then(async () => {
+        // Supabase exposes tables without row-level security through its public API.
+        // This server connects as the table owner, so the setting does not affect it.
+        for (const { tablePath } of AppDataSource.entityMetadatas) {
+            await AppDataSource.query(`ALTER TABLE ${tablePath} ENABLE ROW LEVEL SECURITY`);
+        }
         console.log("Database connected");
-
-        app.use("/api/auth", authRoutes);
-        app.use("/api/scooters", scooterRoutes);
-        app.use('/api/admindashboard', adminRoutes);
-        app.use('/api/rides', rideRoutes);
-
 
         const PORT = process.env.PORT || 3000;
         app.listen(PORT, () => {
