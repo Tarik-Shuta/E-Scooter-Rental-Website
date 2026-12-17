@@ -18,11 +18,11 @@ export const Ride = new EntitySchema({
             nullable: false,
         },
         startTime: {
-            type: "timestamp",
+            type: "timestamptz",
             createDate: true,
         },
         endTime: {
-            type: "timestamp",
+            type: "timestamptz",
             nullable: true,
         },
         startLocation: {
@@ -58,6 +58,7 @@ export const Ride = new EntitySchema({
                 referencedColumnName: "id",
             },
             inverseSide: "rides",
+            onDelete: "SET NULL",
         },
     },
 });
