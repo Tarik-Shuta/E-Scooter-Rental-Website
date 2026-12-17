@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Notice from "../components/Notice.tsx";
+import { useApi } from "../hooks/useApi.ts";
 import API, { getErrorMessage, saveSession } from "../services/api.ts";
 
 const copy = {
@@ -24,21 +25,25 @@ function Auth({ mode }: { mode: keyof typeof copy }) {
     const { state } = useLocation();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const { data: demo } = useApi<{ enabled: boolean }>(mode === "login" ? "/auth/demo" : null);
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const form = Object.fromEntries(new FormData(e.currentTarget));
+    const signIn = async (path: string, body: object) => {
         setError("");
         setLoading(true);
         try {
-            if (mode === "signup") await API.post("/auth/signup", form);
-            const { data } = await API.post("/auth/login", form);
+            if (mode === "signup") await API.post("/auth/signup", body);
+            const { data } = await API.post(path, body);
             // GuestOnly moves the user on once the session is saved.
             saveSession(data.token, data.user);
         } catch (err) {
             setError(getErrorMessage(err, "Cannot connect to the server"));
             setLoading(false);
         }
+    };
+
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        signIn("/auth/login", Object.fromEntries(new FormData(e.currentTarget)));
     };
 
     return (
@@ -80,10 +85,30 @@ function Auth({ mode }: { mode: keyof typeof copy }) {
 
                 <p className="mt-6 text-muted">
                     {question}{" "}
-                    <Link to={other.to} state={state} className="font-semibold text-priority underline underline-offset-4">
+                    <Link to={other.to} state={state} className="font-semibold text-accent underline underline-offset-4">
                         {other.label}
                     </Link>
                 </p>
+
+                {demo?.enabled && (
+                    <section aria-labelledby="demo-title" className="mt-6 border-t border-line pt-6">
+                        <h2 id="demo-title" className="text-2xl">Just looking around?</h2>
+                        <p className="mt-1 mb-4 text-muted">Try it without an account. Everyone shares the demo, and its data resets.</p>
+                        <div className="grid grid-cols-2 gap-3">
+                            {(["rider", "admin"] as const).map((role) => (
+                                <button
+                                    key={role}
+                                    type="button"
+                                    disabled={loading}
+                                    onClick={() => signIn("/auth/demo", { role })}
+                                    className="btn btn-accent"
+                                >
+                                    Demo {role}
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                )}
             </div>
         </div>
     );

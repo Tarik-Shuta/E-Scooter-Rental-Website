@@ -3,7 +3,7 @@ import logo from "../assets/logo-mark.webp";
 import { useUser } from "../hooks/useUser.ts";
 
 const linkClass =
-    "flex h-16 items-center border-b-4 border-transparent px-2 pt-1 font-semibold hover:text-priority aria-[current=page]:border-priority sm:px-3";
+    "flex h-16 items-center border-b-4 border-transparent px-2 pt-1 font-semibold hover:text-accent aria-[current=page]:border-accent sm:px-3";
 
 function Navbar() {
     const user = useUser();

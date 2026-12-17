@@ -9,7 +9,7 @@ function FareCalculator({ pricePerMinute }: { pricePerMinute: number }) {
             <label htmlFor="minutes" className="block text-lg">
                 A ride of <strong className="tabular-nums">{formatDuration(minutes)}</strong> costs
             </label>
-            <output htmlFor="minutes" className="block font-sign text-7xl font-bold text-priority tabular-nums sm:text-8xl">
+            <output htmlFor="minutes" className="block font-sign text-7xl font-bold text-accent tabular-nums sm:text-8xl">
                 {formatCurrency(minutes * pricePerMinute)}
             </output>
             <input
@@ -19,7 +19,7 @@ function FareCalculator({ pricePerMinute }: { pricePerMinute: number }) {
                 max={60}
                 value={minutes}
                 onChange={(e) => setMinutes(Number(e.target.value))}
-                className="mt-6 h-8 w-full cursor-pointer accent-priority"
+                className="mt-6 h-8 w-full cursor-pointer accent-accent"
             />
         </div>
     );

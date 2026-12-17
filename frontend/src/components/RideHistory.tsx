@@ -40,7 +40,7 @@ function RideHistory() {
                             <p className="text-muted">{formatDateTime(ride.startTime)}</p>
                         </div>
                         {ride.status === "active" ? (
-                            <Link to="/map" className="btn btn-yellow">Riding now</Link>
+                            <Link to="/map" className="btn btn-accent">Riding now</Link>
                         ) : (
                             <div className="text-right tabular-nums">
                                 <p className="text-lg font-semibold">{formatCurrency(ride.totalCost)}</p>

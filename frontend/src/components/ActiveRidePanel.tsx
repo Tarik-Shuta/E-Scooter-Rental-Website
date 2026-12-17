@@ -44,7 +44,7 @@ function ActiveRidePanel({ ride, zones, dropOff, onDropOffChange, onEnded }: Act
         <section className="appear space-y-6">
             <h1 className="text-3xl">Riding {ride.scooter?.name ?? `scooter ${ride.scooterId}`}</h1>
 
-            <div className="rounded-xl bg-priority text-ink p-5">
+            <div className="rounded-xl bg-accent text-ink p-5">
                 <p role="timer" className="font-sign text-6xl font-bold tabular-nums">
                     {seconds >= 3600 && `${Math.floor(seconds / 3600)}:`}
                     {pad(Math.floor(seconds / 60) % 60)}:{pad(seconds % 60)}

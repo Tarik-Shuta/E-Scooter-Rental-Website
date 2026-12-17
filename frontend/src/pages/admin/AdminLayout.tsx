@@ -18,7 +18,7 @@ function AdminLayout() {
                         key={to}
                         to={to}
                         end
-                        className="border-b-4 border-transparent px-4 py-3 font-semibold text-muted hover:text-chalk aria-[current=page]:border-priority aria-[current=page]:text-chalk"
+                        className="border-b-4 border-transparent px-4 py-3 font-semibold text-muted hover:text-chalk aria-[current=page]:border-accent aria-[current=page]:text-chalk"
                     >
                         {label}
                     </NavLink>

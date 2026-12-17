@@ -133,7 +133,7 @@ function RideMap() {
                                                         onClick={() => unlock(scooter)}
                                                         disabled={unlocking !== null}
                                                         aria-label={`Unlock ${scooter.name ?? scooter.id}`}
-                                                        className="btn btn-yellow"
+                                                        className="btn btn-accent"
                                                     >
                                                         {unlocking === scooter.id ? "Unlocking..." : "Unlock"}
                                                     </button>
@@ -141,7 +141,7 @@ function RideMap() {
                                                     <Link
                                                         to="/login"
                                                         state={{ from: `/map?zone=${encodeURIComponent(name)}` }}
-                                                        className="btn btn-yellow"
+                                                        className="btn btn-accent"
                                                     >
                                                         Log in to unlock
                                                     </Link>

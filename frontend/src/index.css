@@ -11,8 +11,8 @@
   --color-muted: #9fb4c9;
   --color-sign: #1158b8;
   --color-sign-dark: #0d4694;
-  --color-priority: #ffc62b;
-  /* Text on yellow. */
+  --color-accent: #a5dcff;
+  /* Text on the accent colour. */
   --color-ink: #0a1c2e;
   --color-go: #4cc38a;
   --color-stop: #ff8f80;
@@ -55,7 +55,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-priority);
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--color-ink);
   }
@@ -85,8 +85,8 @@
     }
   }
 
-  .btn-yellow {
-    background: var(--color-priority);
+  .btn-accent {
+    background: var(--color-accent);
     color: var(--color-ink);
   }
 
@@ -106,8 +106,8 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .btn-yellow:hover:not(:disabled) {
-      background: #ffd45e;
+    .btn-accent:hover:not(:disabled) {
+      background: #c9eaff;
     }
 
     .btn-blue:hover:not(:disabled) {
@@ -167,7 +167,7 @@
     }
 
     &[aria-pressed="true"] {
-      background: var(--color-priority);
+      background: var(--color-accent);
       color: var(--color-ink);
     }
 
@@ -199,7 +199,7 @@
     }
 
     &[aria-pressed="true"] {
-      background: var(--color-priority);
+      background: var(--color-accent);
       color: var(--color-ink);
       transform: scale(1.2);
     }

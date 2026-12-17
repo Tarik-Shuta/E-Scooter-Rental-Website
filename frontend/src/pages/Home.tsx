@@ -29,14 +29,14 @@ function Home() {
                         <p className="mt-6 max-w-md text-xl">
                             Pick up an electric scooter in one zone and leave it in another. Pay by the minute.
                         </p>
-                        <Link to="/map" className="btn btn-yellow mt-8 min-h-14 px-8 text-lg">Find a scooter</Link>
+                        <Link to="/map" className="btn btn-accent mt-8 min-h-14 px-8 text-lg">Find a scooter</Link>
                     </div>
 
-                    {/* The yellow diamond is the European priority road sign. */}
+                    {/* The diamond is the shape of the European priority road sign. */}
                     <div className="relative mx-auto flex h-96 w-full max-w-lg items-end justify-center sm:h-120 lg:h-136">
                         <div
                             aria-hidden="true"
-                            className="absolute top-1/2 left-1/2 size-56 -translate-1/2 rotate-45 rounded-3xl border-12 border-white bg-priority sm:size-72 lg:size-80"
+                            className="absolute top-1/2 left-1/2 size-56 -translate-1/2 rotate-45 rounded-3xl border-12 border-white bg-accent sm:size-72 lg:size-80"
                         />
                         <img
                             src={scooter}

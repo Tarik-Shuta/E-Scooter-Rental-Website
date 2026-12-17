@@ -10,7 +10,7 @@ import { formatCurrency } from "../../utils/format.ts";
 
 const statuses = {
     available: { label: "Available", className: "bg-go/10 text-go" },
-    in_use: { label: "In use", className: "bg-priority text-ink" },
+    in_use: { label: "In use", className: "bg-accent text-ink" },
     maintenance: { label: "Maintenance", className: "bg-stop/10 text-stop" },
 };
 

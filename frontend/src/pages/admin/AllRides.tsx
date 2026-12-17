@@ -19,7 +19,7 @@ function AllRides() {
                     <td>{ride.startLocation}</td>
                     {ride.status === "active" ? (
                         <>
-                            <td><span className="rounded-md bg-priority text-ink px-2 py-1 font-semibold">Riding now</span></td>
+                            <td><span className="rounded-md bg-accent text-ink px-2 py-1 font-semibold">Riding now</span></td>
                             <td>{formatDateTime(ride.startTime)}</td>
                             <td />
                             <td />

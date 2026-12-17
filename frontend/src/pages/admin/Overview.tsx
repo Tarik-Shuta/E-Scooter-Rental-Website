@@ -23,7 +23,7 @@ function Overview() {
                     <p className="text-lg">Revenue</p>
                     <p className="mt-2 font-sign text-5xl font-bold tabular-nums">{formatCurrency(stats.totalRevenue)}</p>
                 </div>
-                <div className="rounded-xl bg-priority text-ink p-6">
+                <div className="rounded-xl bg-accent text-ink p-6">
                     <p className="text-lg">Riding now</p>
                     <p className="mt-2 font-sign text-5xl font-bold tabular-nums">{stats.activeRides}</p>
                 </div>
