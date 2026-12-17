@@ -10,7 +10,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.get("/api/test", (req, res) => {
+app.get(["/api/health", "/api/test"], (req, res) => {
     res.json({ status: "ok", message: "Backend is running" });
 });
 
