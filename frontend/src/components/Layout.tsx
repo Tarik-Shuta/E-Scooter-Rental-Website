@@ -1,11 +1,11 @@
-import Navbar from "./Navbar.tsx";
 import { Outlet } from "react-router-dom";
+import Navbar from "./Navbar.tsx";
 
 function Layout() {
     return (
         <>
             <Navbar />
-            <main className="pt-19">
+            <main>
                 <Outlet />
             </main>
         </>
