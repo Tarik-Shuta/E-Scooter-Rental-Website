@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import { AppDataSource } from "../config/data-source.js";
+import { noteDemoActivity } from "../demo.js";
 import { User } from "../entity/User.schema.js";
 
 export const authMiddleware = (req, res, next) => {
@@ -10,11 +11,14 @@ export const authMiddleware = (req, res, next) => {
     }
 
     try {
-        req.userId = jwt.verify(authHeader.split(" ")[1], process.env.JWT_SECRET).userId;
+        const { userId, demo } = jwt.verify(authHeader.split(" ")[1], process.env.JWT_SECRET);
+        req.userId = userId;
+        req.isDemo = demo === true;
     } catch {
         return res.status(401).json({ message: "Invalid or expired token" });
     }
 
+    if (req.isDemo) noteDemoActivity();
     next();
 };
 

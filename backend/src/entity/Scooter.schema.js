@@ -21,7 +21,7 @@ export const Scooter =new EntitySchema({
             type: "decimal",
             precision: 10,
             scale:2,
-            default: 0.5,
+            default: () => "0.5", // As SQL, because TypeORM sees a difference in every migration otherwise.
         },
         current_location:{
             type: String,

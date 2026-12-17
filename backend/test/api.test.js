@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 
 const { AppDataSource } = await import("../src/config/data-source.js");
 const { default: app } = await import("../src/app.js");
+const { isStale, resetDemo } = await import("../src/demo.js");
 
 let server, base;
 
@@ -34,7 +35,8 @@ const newScooter = () =>
 
 before(async () => {
     await AppDataSource.initialize();
-    await AppDataSource.synchronize(true);
+    await AppDataSource.dropDatabase();
+    await AppDataSource.runMigrations();
     server = app.listen(0);
     await new Promise((resolve) => server.once("listening", resolve));
     base = `http://localhost:${server.address().port}/api`;
@@ -169,4 +171,73 @@ test("admin access follows the database and keeps rides of deleted users", async
 
     await users.update(admin.id, { role: "user" });
     assert.equal((await call("GET", "/admindashboard", { token: admin.token })).status, 403);
+});
+
+test("migrations match the entities", async () => {
+    const { upQueries } = await AppDataSource.driver.createSchemaBuilder().log();
+    assert.deepEqual(upQueries.map(({ query }) => query), []);
+});
+
+test("repeated wrong passwords lock the login", async () => {
+    await newUser("guessed");
+    const login = (password) => call("POST", "/auth/login", { body: { email: "guessed@example.com", password } });
+
+    for (let i = 0; i < 10; i++) assert.equal((await login("wrong")).status, 401);
+    assert.equal((await login("secret1")).status, 429);
+});
+
+test("the demo only exists in demo mode and its addresses are reserved", async () => {
+    delete process.env.DEMO_MODE;
+    assert.deepEqual((await call("GET", "/auth/demo")).body, { enabled: false });
+    assert.equal((await call("POST", "/auth/demo", { body: { role: "admin" } })).status, 404);
+
+    const body = { name: "x", email: "Admin@demo.urbanmove.local", password: "secret1" };
+    assert.equal((await call("POST", "/auth/signup", { body })).status, 400);
+});
+
+test("the demo admin cannot see or change registered users, and resets keep their rides", async (t) => {
+    process.env.DEMO_MODE = "true";
+    t.after(() => { delete process.env.DEMO_MODE; });
+    const rides = AppDataSource.getRepository("Ride");
+    const visitor = await newUser("visitor");
+    const { id: scooterId } = await newScooter();
+    await call("POST", "/rides/start", { token: visitor.token, body: { scooterId } });
+
+    assert.equal((await call("POST", "/auth/demo", { body: { role: "boss" } })).status, 400);
+    const rider = await call("POST", "/auth/demo", { body: { role: "rider" } });
+    assert.equal((await call("GET", "/admindashboard", { token: rider.body.token })).status, 403);
+    assert.equal((await call("GET", "/rides/history", { token: rider.body.token })).body.length, 7);
+
+    const { body: { token, user: admin } } = await call("POST", "/auth/demo", { body: { role: "admin" } });
+    const request = (method, path, body) => call(method, `/admindashboard${path}`, { token, body });
+    const users = (await request("GET", "/users")).body;
+    assert.equal(users.length, 10);
+    assert.ok(users.every(({ email }) => email.endsWith("@demo.urbanmove.local")));
+
+    const ride = (await request("GET", "/rides")).body.find(({ userId }) => userId === visitor.id);
+    assert.equal(ride.user.email, "Hidden");
+    assert.equal((await request("GET", `/rides/${ride.id}`)).body.user.name, "Registered rider");
+    assert.equal((await request("DELETE", `/rides/${ride.id}`)).status, 403);
+    for (const id of [visitor.id, rider.body.user.id, admin.id]) {
+        assert.equal((await request("DELETE", `/users/${id}`)).status, 403);
+        assert.equal((await request("PUT", `/users/${id}/role`, { role: "admin" })).status, 403);
+    }
+    const guest = users.find(({ email }) => email.startsWith("guest8"));
+    assert.equal((await request("DELETE", `/users/${guest.id}`)).status, 200);
+
+    await resetDemo();
+    assert.equal((await rides.findOneBy({ id: ride.id })).status, "active");
+    assert.equal((await request("GET", "/users")).body.length, 10);
+    assert.equal((await request("POST", "/scooters", {
+        name: "New", current_location: "Otoka", price: 0.4, battery_level: 80, status: "available",
+    })).status, 201);
+    assert.equal((await call("POST", "/rides/end", { token: visitor.token, body: {} })).status, 200);
+});
+
+test("demo data goes stale when idle or old", () => {
+    const minute = 60_000;
+    assert.equal(isStale(19 * minute, 0, 0), false);
+    assert.equal(isStale(20 * minute, 0, 0), true);
+    assert.equal(isStale(100 * minute, 0, 90 * minute), false);
+    assert.equal(isStale(180 * minute, 0, 179 * minute), true);
 });

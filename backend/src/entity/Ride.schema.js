@@ -49,6 +49,7 @@ export const Ride = new EntitySchema({
             default: "active",
         },
     },
+    indices: [{ columns: ["userId"] }],
     relations: {
         user: {
             type: "many-to-one",

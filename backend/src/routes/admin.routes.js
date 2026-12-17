@@ -1,6 +1,8 @@
 import express from 'express';
+import { Like } from 'typeorm';
 import { requireAdmin } from '../middlewares/auth.middleware.js';
 import { AppDataSource } from '../config/data-source.js';
+import { DEMO_DOMAIN, isDemoEmail, isDemoGuest } from '../demo.js';
 import { User } from '../entity/User.schema.js';
 import { Ride } from '../entity/Ride.schema.js';
 import { Scooter } from '../entity/Scooter.schema.js';
@@ -15,10 +17,36 @@ const router = express.Router();
 const userRepo = () => AppDataSource.getRepository(User);
 const rideRepo = () => AppDataSource.getRepository(Ride);
 
-const formatRide = ({ user, ...ride }) => ({
-    ...ride,
-    user: user ? { id: user.id, email: user.email, name: user.name } : null
-});
+// Anyone can be the demo admin, so it never learns who the registered riders are.
+const formatRide = (req, { user, ...ride }) => {
+    if (!user) return { ...ride, user: null };
+    const hidden = req.isDemo && !isDemoEmail(user.email);
+    return {
+        ...ride,
+        user: hidden
+            ? { id: user.id, email: 'Hidden', name: 'Registered rider' }
+            : { id: user.id, email: user.email, name: user.name }
+    };
+};
+
+const guardRealUser = async (req, res, next) => {
+    const user = req.isDemo && await userRepo().findOneBy({ id: Number(req.params.id) });
+    if (user && !isDemoGuest(user.email)) {
+        return res.status(403).json({ message: 'The demo admin can only change sample users' });
+    }
+    next();
+};
+
+const guardRealRide = async (req, res, next) => {
+    const ride = req.isDemo && await rideRepo().findOne({
+        where: { id: Number(req.params.id) },
+        relations: { user: true }
+    });
+    if (ride?.user && !isDemoEmail(ride.user.email)) {
+        return res.status(403).json({ message: 'The demo admin can only delete sample rides' });
+    }
+    next();
+};
 
 router.use(requireAdmin);
 
@@ -63,13 +91,14 @@ router.delete('/scooters/:id', deleteScooter);
 
 router.get('/users', async (req, res) => {
     const users = await userRepo().find({
+        where: req.isDemo ? { email: Like(`%${DEMO_DOMAIN}`) } : {},
         select: { id: true, email: true, name: true, role: true },
         order: { id: 'ASC' }
     });
     res.json(users);
 });
 
-router.delete('/users/:id', async (req, res) => {
+router.delete('/users/:id', guardRealUser, async (req, res) => {
     const id = Number(req.params.id);
 
     if (id === req.userId) {
@@ -88,7 +117,7 @@ router.delete('/users/:id', async (req, res) => {
     res.json({ success: true, message: 'User deleted successfully' });
 });
 
-router.put('/users/:id/role', async (req, res) => {
+router.put('/users/:id/role', guardRealUser, async (req, res) => {
     const id = Number(req.params.id);
     const role = req.body?.role;
 
@@ -115,7 +144,7 @@ router.get('/rides', async (req, res) => {
         order: { startTime: 'DESC' },
         relations: { user: true }
     });
-    res.json(rides.map(formatRide));
+    res.json(rides.map((ride) => formatRide(req, ride)));
 });
 
 router.get('/rides/:id', async (req, res) => {
@@ -128,10 +157,10 @@ router.get('/rides/:id', async (req, res) => {
         return res.status(404).json({ message: 'Ride not found' });
     }
 
-    res.json(formatRide(ride));
+    res.json(formatRide(req, ride));
 });
 
-router.delete('/rides/:id', async (req, res) => {
+router.delete('/rides/:id', guardRealRide, async (req, res) => {
     const deleted = await AppDataSource.transaction(async (manager) => {
         const ride = await manager.findOne(Ride, {
             where: { id: Number(req.params.id) },
