@@ -2,7 +2,9 @@
 
 A full-stack e-scooter rental app for Sarajevo. Riders find a scooter on a live map, unlock it, and pay by the minute. Admins manage the fleet, the rides and the users.
 
-**Try it without an account:** on the login page, click **Demo rider** or **Demo admin**. The demo comes with a month of sample rides.
+**Live demo: [urban-move.onrender.com](https://urban-move.onrender.com)**
+
+No account needed: on the [login page](https://urban-move.onrender.com/login), click **Demo rider** or **Demo admin**. The first visit can take a minute while the free server wakes up.
 
 ![Home page](docs/home.webp)
 
