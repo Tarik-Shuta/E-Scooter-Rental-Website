@@ -18,8 +18,8 @@ function Map() {
         const map = new mapboxgl.Map({
             container: mapRef.current,
             style: "mapbox://styles/mapbox/dark-v11",
-            center: [18.4131, 43.8563],
-            zoom: 12,
+            center: [18.3043, 43.8311],
+            zoom: 13,
         });
         scooterLocations.forEach((scooter) => {
             new mapboxgl.Marker({ color:"#003A6B"})
@@ -34,7 +34,7 @@ function Map() {
     return (
         <div
             ref={mapRef}
-            className="w-full h-[650px] rounded-3xl overflow-hidden"
+            className="w-full h-[calc(100dvh-4.75rem)]"
         />
     );
 }

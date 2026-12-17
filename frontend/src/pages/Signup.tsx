@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { API_ENDPOINTS } from "../config";
+import { Link } from "react-router-dom";
+import API, { getErrorMessage } from "../services/api.ts";
 
 type SignupForm = {
     name: string;
@@ -30,41 +31,31 @@ function Signup() {
         setLoading(true);
 
         try {
-            const response = await fetch(API_ENDPOINTS.SIGNUP, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Signup failed");
-            }
+            await API.post("/auth/signup", formData);
 
             setSuccess("Account created successfully!");
             setFormData({ name: "", email: "", password: "" });
 
-        } catch (err: any) {
-            setError(err.message || "Cannot connect to backend");
+        } catch (err) {
+            setError(getErrorMessage(err, "Cannot connect to the server"));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="flex justify-center mt-20">
+        <div className="flex justify-center mt-20 px-4">
             <div className="w-full max-w-md bg-gray-800 p-6 rounded-xl shadow-lg">
                 <h1 className="text-2xl text-center text-white mb-4">UrbanMove</h1>
 
                 {error && (
-                    <div className="bg-red-900 text-red-200 p-3 rounded mb-4">
+                    <div role="alert" className="bg-red-900 text-red-200 p-3 rounded mb-4">
                         {error}
                     </div>
                 )}
 
                 {success && (
-                    <div className="bg-green-900 text-green-200 p-3 rounded mb-4">
+                    <div role="status" className="bg-green-900 text-green-200 p-3 rounded mb-4">
                         {success}
                     </div>
                 )}
@@ -73,6 +64,8 @@ function Signup() {
                     <input
                         name="name"
                         placeholder="Full Name"
+                        aria-label="Full name"
+                        autoComplete="name"
                         required
                         value={formData.name}
                         onChange={handleChange}
@@ -83,6 +76,8 @@ function Signup() {
                         name="email"
                         type="email"
                         placeholder="Email"
+                        aria-label="Email"
+                        autoComplete="email"
                         required
                         value={formData.email}
                         onChange={handleChange}
@@ -93,6 +88,8 @@ function Signup() {
                         name="password"
                         type="password"
                         placeholder="Password"
+                        aria-label="Password"
+                        autoComplete="new-password"
                         minLength={6}
                         required
                         value={formData.password}
@@ -107,6 +104,13 @@ function Signup() {
                         {loading ? "Creating account..." : "Sign Up"}
                     </button>
                 </form>
+
+                <p className="text-center mt-4 text-gray-400">
+                    Already have an account?{" "}
+                    <Link to="/login" className="text-blue-400 underline">
+                        Log in
+                    </Link>
+                </p>
             </div>
         </div>
     );

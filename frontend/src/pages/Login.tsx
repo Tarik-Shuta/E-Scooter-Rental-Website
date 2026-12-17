@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import {Link, useNavigate} from "react-router-dom";
-import { API_ENDPOINTS } from "../config";
+import API, { getErrorMessage } from "../services/api.ts";
 
 type LoginForm = {
     email: string;
@@ -22,64 +22,31 @@ function Login() {
         setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const triggerAuthChange = () => {
-        window.dispatchEvent(new Event('authChange'));
-        localStorage.setItem('authUpdate', Date.now().toString());
-    };
-
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError("");
         setLoading(true);
         try {
-            const response = await fetch(API_ENDPOINTS.LOGIN, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(formData),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                console.log(response);
-                throw new Error(data.message || "Login failed");
-            }
+            const { data } = await API.post("/auth/login", formData);
 
             localStorage.setItem("token", data.token);
-
-            if (data.user) {
-                localStorage.setItem("user", JSON.stringify(data.user));
-            } else {
-                localStorage.setItem("user", JSON.stringify({
-                    email: formData.email
-                }));
-            }
-
-            console.log(data.token);
-            console.log("Logged in");
-            triggerAuthChange();
-            const userRole = data.user?.role || 'user';
-            if (userRole === 'admin') {
-                navigate("/admindashboard");
-            } else {
-                navigate("/");
-            }
-
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        } catch (err: unknown) {
-            setError("Cannot connect to backend");
+            localStorage.setItem("user", JSON.stringify(data.user));
+            window.dispatchEvent(new Event("authChange"));
+            navigate(data.user.role === "admin" ? "/admindashboard" : "/");
+        } catch (err) {
+            setError(getErrorMessage(err, "Cannot connect to the server"));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="flex justify-center mt-20">
+        <div className="flex justify-center mt-20 px-4">
             <div className="w-full max-w-md bg-gray-800 p-6 rounded-xl shadow-lg text-white">
                 <h1 className="text-2xl text-center mb-6">UrbanMove</h1>
 
                 {error && (
-                    <div className="bg-red-900 p-3 rounded mb-4">{error}</div>
+                    <div role="alert" className="bg-red-900 p-3 rounded mb-4">{error}</div>
                 )}
 
                 <form onSubmit={handleSubmit}>
@@ -87,6 +54,8 @@ function Login() {
                         name="email"
                         type="email"
                         placeholder="Email"
+                        aria-label="Email"
+                        autoComplete="email"
                         required
                         value={formData.email}
                         onChange={handleChange}
@@ -97,6 +66,8 @@ function Login() {
                         name="password"
                         type="password"
                         placeholder="Password"
+                        aria-label="Password"
+                        autoComplete="current-password"
                         required
                         value={formData.password}
                         onChange={handleChange}
@@ -104,7 +75,7 @@ function Login() {
                     />
 
                     <button
-                        type={"submit"}
+                        type="submit"
                         disabled={loading}
                         className="w-full bg-blue-600 py-3 rounded font-bold disabled:opacity-50"
                     >

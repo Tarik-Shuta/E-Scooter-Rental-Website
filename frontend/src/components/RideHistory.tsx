@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import axiosInstance from "../services/api";
+import { useCallback, useEffect, useState } from "react";
+import API, { getErrorMessage } from "../services/api.ts";
+import { formatCurrency } from "../utils/format.ts";
 
 interface Ride {
     id: number;
@@ -19,25 +20,26 @@ function RideHistory() {
     const [error, setError] = useState("");
     const [filter, setFilter] = useState<"all" | "completed" | "active">("all");
 
-    const fetchRideHistory = async () => {
+    const fetchRideHistory = useCallback(async () => {
         try {
-            setLoading(true);
-            const response = await axiosInstance.get('/rides/history');
-
-            console.log("Rides data received:", response.data);
+            const response = await API.get("/rides/history");
             setRides(response.data);
             setError("");
-        } catch (err: any) {
-            console.error("Error fetching ride history:", err);
-            setError(err.response?.data?.message || "Error loading ride history");
+        } catch (err) {
+            setError(getErrorMessage(err, "Error loading ride history"));
         } finally {
             setLoading(false);
         }
+    }, []);
+
+    const refresh = () => {
+        setLoading(true);
+        fetchRideHistory();
     };
 
     useEffect(() => {
         fetchRideHistory();
-    }, []);
+    }, [fetchRideHistory]);
 
     const filteredRides = rides.filter(ride => {
         if (filter === "all") return true;
@@ -60,7 +62,7 @@ function RideHistory() {
     };
 
     const formatDuration = (minutes: number) => {
-        if (minutes < 60) return `${minutes} minutes`;
+        if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'}`;
         const hours = Math.floor(minutes / 60);
         const mins = minutes % 60;
         if (mins === 0) return `${hours} hour${hours > 1 ? 's' : ''}`;
@@ -96,7 +98,7 @@ function RideHistory() {
                 <div className="bg-red-50 border border-red-200 rounded-lg p-6 max-w-md mx-auto">
                     <p className="text-red-800 font-medium mb-4">Error: {error}</p>
                     <button
-                        onClick={fetchRideHistory}
+                        onClick={refresh}
                         className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
                     >
                         Try Again
@@ -112,29 +114,29 @@ function RideHistory() {
             <p className="text-gray-400 mb-8">View all your past and current rides</p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                <div className="flex items-center">
+                <div>
                 <div className="bg-black border border-blue-100 rounded-xl p-6">
                         <div>
 
-                            <p className="text-sm text-gray-600">Total Rides</p>
+                            <p className="text-sm text-gray-400">Total Rides</p>
                             <p className="text-2xl font-bold">{stats.totalRides}</p>
                         </div>
                     </div>
                 </div>
-                <div className="flex items-center pl-15">
+                <div>
                 <div className="bg-black border border-green-100 rounded-xl p-6">
 
                         <div>
-                            <p className="text-sm text-gray-600">Total Spent</p>
-                            <p className="text-2xl font-bold">€{stats.totalCost.toFixed(2)}</p>
+                            <p className="text-sm text-gray-400">Total Spent</p>
+                            <p className="text-2xl font-bold">{formatCurrency(stats.totalCost)}</p>
                         </div>
                     </div>
                 </div>
-                <div className="flex items-center pl-14">
+                <div>
                 <div className="bg-black border border-purple-100 rounded-xl p-6">
 
                         <div>
-                            <p className="text-sm text-gray-600">Total Ride Time</p>
+                            <p className="text-sm text-gray-400">Total Ride Time</p>
                             <p className="text-2xl font-bold">{formatDuration(stats.totalDuration)}</p>
                         </div>
                     </div>
@@ -148,7 +150,7 @@ function RideHistory() {
                         className={`px-4 py-2 rounded-lg transition-colors ${
                             filter === "all"
                                 ? "bg-blue-500 text-white"
-                                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                : "bg-gray-800 text-gray-300 hover:bg-gray-700"
                         }`}
                     >
                         All Rides ({rides.length})
@@ -158,7 +160,7 @@ function RideHistory() {
                         className={`px-4 py-2 rounded-lg transition-colors ${
                             filter === "completed"
                                 ? "bg-green-500 text-white"
-                                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                : "bg-gray-800 text-gray-300 hover:bg-gray-700"
                         }`}
                     >
                         Completed ({rides.filter(r => r.status === "completed").length})
@@ -168,7 +170,7 @@ function RideHistory() {
                         className={`px-4 py-2 rounded-lg transition-colors ${
                             filter === "active"
                                 ? "bg-yellow-500 text-white"
-                                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                                : "bg-gray-800 text-gray-300 hover:bg-gray-700"
                         }`}
                     >
                         Active ({rides.filter(r => r.status === "active").length})
@@ -176,8 +178,8 @@ function RideHistory() {
                 </div>
 
                 <button
-                    onClick={fetchRideHistory}
-                    className="px-4 py-2 border border-gray-300 rounded-lg bg-white hover:bg-gray-50 transition-colors flex items-center"
+                    onClick={refresh}
+                    className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-800 transition-colors flex items-center"
                 >
                     <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -187,8 +189,7 @@ function RideHistory() {
             </div>
 
             {filteredRides.length === 0 ? (
-                <div className="bg-gray border border-gray-200 rounded-xl p-12 text-center">
-                    <div className="text-6xl mb-4"></div>
+                <div className="border border-gray-200 rounded-xl p-12 text-center">
                     <h3 className="text-xl font-semibold text-white mb-2">
                         {filter === "all" ? "No rides yet" : `No ${filter} rides`}
                     </h3>
@@ -230,11 +231,11 @@ function RideHistory() {
                                 </div>
 
                                 <div className="text-right">
-                                    <div className="text-2xl font-bold text-blue-600">
-                                        €{(parseFloat(ride.totalCost) || 0).toFixed(2)}
+                                    <div className="text-2xl font-bold text-blue-400">
+                                        {formatCurrency(ride.totalCost)}
                                     </div>
                                     <div className="text-sm text-white">
-                                        {ride.duration} minutes
+                                        {formatDuration(ride.duration)}
                                     </div>
                                 </div>
                             </div>
@@ -247,7 +248,7 @@ function RideHistory() {
                                 <div>
                                     <p className="text-sm text-white mb-1">End Location</p>
                                     <p className="font-medium">
-                                        {ride.endLocation || (ride.status === "active" ? "In progress..." : "Ilidza")}
+                                        {ride.endLocation || (ride.status === "active" ? "In progress..." : "Unknown")}
                                     </p>
                                 </div>
                                 <div>
@@ -264,7 +265,7 @@ function RideHistory() {
 
                             {ride.status === "active" && (
                                 <div className="mt-4 pt-4 border-t border-yellow-100">
-                                    <div className="flex items-center text-yellow-700">
+                                    <div className="flex items-center text-yellow-400">
                                         <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                                         </svg>

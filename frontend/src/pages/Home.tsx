@@ -1,17 +1,15 @@
-import PrvaKomponenta from "../components/PrvaKomponenta.tsx";
-import DrugaKomponenta from "../components/DrugaKomponenta.tsx";
-import Footer from "../components/Footer.tsx"
-function Home()
-{
+import Hero from "../components/Hero.tsx";
+import Features from "../components/Features.tsx";
+import Footer from "../components/Footer.tsx";
+
+function Home() {
     return (
         <>
-
-            <PrvaKomponenta/>
-            <DrugaKomponenta/>
-            <Footer/>
-
-
+            <Hero />
+            <Features />
+            <Footer />
         </>
-    )
+    );
 }
-export default Home
+
+export default Home;

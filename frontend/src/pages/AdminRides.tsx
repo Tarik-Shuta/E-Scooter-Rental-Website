@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import API, { getErrorMessage } from '../services/api.ts';
+import { formatCurrency } from '../utils/format.ts';
 
 interface Ride {
     id: number;
@@ -18,54 +19,22 @@ interface Ride {
     };
 }
 
-const api = axios.create({
-    baseURL: '/api',
-});
-
-api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-});
-
 const AdminRides: React.FC = () => {
     const [rides, setRides] = useState<Ride[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const navigate = useNavigate();
 
     useEffect(() => {
-        fetchRides();
+        API.get('/admindashboard/rides')
+            .then((response) => setRides(response.data))
+            .catch((err) => setError(getErrorMessage(err, 'Failed to load rides')))
+            .finally(() => setLoading(false));
     }, []);
-
-    const fetchRides = async () => {
-        try {
-            const response = await api.get('/admindashboard/rides');
-            setRides(response.data);
-        } catch (error) {
-            console.error('Error:', error);
-            alert('Failed to load rides');
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const formatDate = (dateString: string) => {
         if (!dateString) return '-';
         return new Date(dateString).toLocaleString();
-    };
-
-    const formatCost = (cost: number | string | null): string => {
-        if (cost === null || cost === undefined) return '$0.00';
-        const numCost = typeof cost === 'string' ? parseFloat(cost) : cost;
-        if (isNaN(numCost) || !isFinite(numCost)) return '$0.00';
-        return `$${numCost.toFixed(2)}`;
-    };
-
-    const formatDuration = (duration: number | null | undefined): string => {
-        if (!duration && duration !== 0) return '0 min';
-        return `${duration} min`;
     };
 
     const getStatusColor = (status: string) => {
@@ -107,7 +76,9 @@ const AdminRides: React.FC = () => {
                     </div>
                 </div>
 
-                {rides.length === 0 ? (
+                {error ? (
+                    <p role="alert" className="text-red-400">{error}</p>
+                ) : rides.length === 0 ? (
                     <div className="bg-[#2e2e2e] rounded-xl shadow-sm p-8 text-center">
                         <p className="text-lg text-gray-400">No rides found</p>
                     </div>
@@ -134,8 +105,8 @@ const AdminRides: React.FC = () => {
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">{ride.user?.name || ride.user?.email || 'Unknown'}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">{ride.scooterId}</td>
                                         <td className="px-6 py-4 whitespace-nowrap text-sm">{formatDate(ride.startTime)}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm">{formatDuration(ride.duration)}</td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">{formatCost(ride.totalCost)}</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm">{ride.duration} min</td>
+                                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">{formatCurrency(ride.totalCost)}</td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                         <span
                             className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium text-white ${getStatusColor(
